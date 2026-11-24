@@ -15,6 +15,11 @@ Release-by-release engineering notes (how to cut a release) live in
   `obj.foo(1).bar` and `Call obj.foo(1).bar()` were incorrectly parsed
   as two separate calls, causing a spurious `With` block syntax error.
   The parser now preserves the member chain across intermediate calls.
+- **UTF-16 LE source files with BOM are now supported.** Legacy VBScript
+  files saved in this encoding previously failed with a `UnicodeDecodeError`.
+  The CLI, module compiler (`<script>` and `<namespace>`), and IDE now
+  share a source reader that detects the UTF-16 LE BOM while preserving
+  existing UTF-8 compatibility and newline normalization.
 
 ## [0.9.29] - 2026-11-23
 
