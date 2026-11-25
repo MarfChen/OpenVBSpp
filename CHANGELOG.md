@@ -20,6 +20,10 @@ Release-by-release engineering notes (how to cut a release) live in
   The CLI, module compiler (`<script>` and `<namespace>`), and IDE now
   share a source reader that detects the UTF-16 LE BOM while preserving
   existing UTF-8 compatibility and newline normalization.
+- **Negative array indices now raise VBScript error 9
+  ("Subscript out of range")** instead of accessing elements
+  from the end of a Python list. This covers reads, writes,
+  and multidimensional array subscripts.
 
 ## [0.9.29] - 2026-11-23
 
