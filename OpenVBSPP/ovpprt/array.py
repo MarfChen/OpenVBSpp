@@ -66,6 +66,22 @@ class _CheckedArrayTarget:
         self.value[check_index(index)] = value
 
 
+def writeback(container, index, value):
+    """Store a ByRef result back after a call.
+
+    Assigning to the result of a procedure reference (`GetRef`) is a
+    temporary with no storage, so the write-back is discarded instead of
+    raising an error; assigning directly to such a call still fails with
+    error 5.
+
+    中文：调用结束后把 ByRef 的新值写回。过程引用（`GetRef`）的调用结果是临时
+    值、没有可写位置，因此这里直接丢弃回写；直接对这种调用赋值仍是错误 5。
+    """
+    if getattr(container, "_vbs_proc_ref", False):
+        return
+    checked_target(container)[index] = value
+
+
 def make(dims):
     """Create an array from element counts (`dims[0]` is the length of dimension 1).
 

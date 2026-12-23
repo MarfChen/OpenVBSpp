@@ -1,7 +1,7 @@
 # OpenVBS++
 
-![tests](https://img.shields.io/badge/tests-649%20cases-brightgreen)
-![version](https://img.shields.io/badge/version-0.9.29-blue)
+![tests](https://img.shields.io/badge/tests-665%20cases-brightgreen)
+![version](https://img.shields.io/badge/version-0.9.30-blue)
 ![license](https://img.shields.io/badge/license-Apache--2.0-blue)
 ![python](https://img.shields.io/badge/python-3.10%2B-yellow)
 ![deps](https://img.shields.io/badge/dependencies-none-success)
@@ -27,7 +27,7 @@
 > Microsoft. VBScript is a trademark of Microsoft Corporation.
 > 详细的自查记录与合规清单见 [doc/LEGAL.md](doc/LEGAL.md)。
 
-**OpenVBS++**（Python 包名 `OpenVBSPP`，当前版本 **0.9.29**）是一个以 **VBScript 语法风格**为基础的编译器。
+**OpenVBS++**（Python 包名 `OpenVBSPP`，当前版本 **0.9.30**）是一个以 **VBScript 语法风格**为基础的编译器。
 它不解释源码，而是把 VBS 风格的脚本编译成**标准 Python AST**，再由 CPython 执行：
 
 ```
@@ -168,7 +168,7 @@ IDE 服务还导出带版本号的 capabilities 文档（[OpenVBSPP/ide/service.
 
 **支持的 Python：3.10 – 3.13（CPython）。** 本项目是纯 Python，发布的是
 `py3-none-any` 通用 wheel，没有需要编译的东西，也不需要按版本分别打包：
-`pip install openvbspp` 在 x64 与 ARM64 上通用。649 个测试在每个受支持的版本上都跑 CI；
+`pip install openvbspp` 在 x64 与 ARM64 上通用。665 个测试在每个受支持的版本上都跑 CI；
 运行期代码本身仍然能被 3.9 解析并运行（`vermin` 给出的下限就是 3.9），
 但**声明支持 3.9 的最后一个版本是 0.9.14**。版本策略与 ARM 相关要做的事见
 [dev-docs/RELEASE.md](dev-docs/RELEASE.md) §9。
@@ -608,7 +608,7 @@ OpenVBSPP/
 └── vendor/             随包分发的 over 包：com-support（COM 支持）、python-embed（Python 互操作）
 examples/               示例脚本（控制流 / 过程 / 数组 / 语法糖 / 错误处理 / 类 / 类型 / FizzBuzz）
 examples/demo/          录屏用六段演示项目（旧脚本 / 类与 Try / Python / COM / 命名空间 / 包管理器）
-tests/                  回归测试（649 个用例）
+tests/                  回归测试（665 个用例）
 doc/                    语言规范、VBS 超集矩阵、对象模型设计
 ```
 
@@ -713,6 +713,7 @@ git commit -s. See [CONTRIBUTING.md](CONTRIBUTING.md) and
   （COM 相关用例在非 Windows 上跳过）
 - 下一步（方法重载、`Attribute` 其它属性、事件与 `Collection`）
 - **v1.0**：稳定语言规范、官方运行时库 `ovpprt`、IDE / LSP 支持
+- **v0.9.30**—合入三个社区修复（链式成员调用、UTF-16 LE BOM 源文件、负数组下标报错误号 9），`GetRef` 的调用结果不再因回写而报错；详见 [`CHANGELOG.md`](CHANGELOG.md)。
 - **v0.9.29**—覆盖率徽章改为本地实测的静态 `coverage-80%` 字符串；CI 仍会打印真实的覆盖率报告，
   但不再需要 Codecov token 或任何第三方服务。
 - **v0.9.28**—可按任务查找的[实战手册](doc/COOKBOOK.zh-CN.md)、FileSystemObject.GetSpecialFolder / .GetFile /

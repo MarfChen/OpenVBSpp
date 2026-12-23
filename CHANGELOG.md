@@ -7,7 +7,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Release-by-release engineering notes (how to cut a release) live in
 [`dev-docs/RELEASE.md`](dev-docs/RELEASE.md); the roadmap is in [`dev-docs/ROADMAP.md`](dev-docs/ROADMAP.md).
 
-## [Unreleased]
+## [0.9.30] - 2026-12-24
 
 ### Fixed
 
@@ -24,6 +24,11 @@ Release-by-release engineering notes (how to cut a release) live in
   ("Subscript out of range")** instead of accessing elements
   from the end of a Python list. This covers reads, writes,
   and multidimensional array subscripts.
+- **`GetRef` call results as arguments.** Passing a procedure-reference call
+  to a method or a `ByRef` parameter (for example `WScript.Echo f(-1)`)
+  no longer triggers a write-back error after printing the value; a
+  zero-argument call on a reference works the same way, and assigning
+  directly to such a call still reports VBScript error 5.
 
 ## [0.9.29] - 2026-11-23
 

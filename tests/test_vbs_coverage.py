@@ -249,6 +249,44 @@ echo f(4)"""
         with self.assertRaises(OVPPProcedureNotDefinedError):
             out("""Set f = GetRef("nope")""")
 
+    def test_host_method_call_with_negative_index_result(self):
+        code = """Function Dbl(n)
+    Dbl = n * 2
+End Function
+Set f = GetRef("Dbl")
+WScript.Echo f(-1)"""
+        self.assertEqual(out(code), ["-2"])
+
+    def test_zero_argument_handle_through_host_method(self):
+        code = """Function Seven()
+    Seven = 7
+End Function
+Set g = GetRef("Seven")
+WScript.Echo g()"""
+        self.assertEqual(out(code), ["7"])
+
+    def test_byref_writeback_through_handle_is_discarded(self):
+        code = """Function Dbl(n)
+    Dbl = n * 2
+End Function
+Sub Note(ByRef x)
+    x = 99
+End Sub
+Set f = GetRef("Dbl")
+Note f(-1)
+WScript.Echo f(-1)"""
+        self.assertEqual(out(code), ["-2"])
+
+    def test_assigning_to_a_call_result_is_error_5(self):
+        code = """Function Dbl(n)
+    Dbl = n * 2
+End Function
+Set f = GetRef("Dbl")
+On Error Resume Next
+f(-1) = 5
+WScript.Echo Err.Number"""
+        self.assertEqual(out(code), ["5"])
+
 
 class TestLoadPicture(unittest.TestCase):
     """LoadPicture exists so old scripts fail with a clear message.

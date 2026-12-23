@@ -1922,10 +1922,10 @@ class Transformer:
             refs.append(ast.Name(id=tmp, ctx=ast.Load()))
             target = self._writeback_target(arg)
             if target is not None:
-                writebacks.append(ast.Assign(
-                    targets=[target],
-                    value=ast.Attribute(value=ast.Name(id=tmp, ctx=ast.Load()),
-                                        attr="v", ctx=ast.Load())))
+                writebacks.append(self._writeback_stmt(
+                    target,
+                    ast.Attribute(value=ast.Name(id=tmp, ctx=ast.Load()),
+                                  attr="v", ctx=ast.Load())))
 
         call = ast.Call(
             func=ast.Attribute(value=ast.Name(id=OBJ_MODULE, ctx=ast.Load()),
@@ -2010,10 +2010,10 @@ class Transformer:
                 py_args.append(ast.Name(id=tmp, ctx=ast.Load()))
                 target = self._writeback_target(arg)
                 if target is not None:
-                    writebacks.append(ast.Assign(
-                        targets=[target],
-                        value=ast.Attribute(value=ast.Name(id=tmp, ctx=ast.Load()),
-                                            attr="v", ctx=ast.Load())))
+                    writebacks.append(self._writeback_stmt(
+                        target,
+                        ast.Attribute(value=ast.Name(id=tmp, ctx=ast.Load()),
+                                      attr="v", ctx=ast.Load())))
             else:
                 py_args.append(self.transform(arg))
 
@@ -2125,8 +2125,36 @@ class Transformer:
             if self._in_class_method and key in self._class_methods:
                 return None
             base = self._read_name(func.name, arg)
+            if not arg.args:
+                # `f()` on a variable has no element to write back to.
+                # 中文：对变量写 `f()` 没有可回写的元素。
+                return None
             return self._subscript_chain(base, arg.args, store=True)
         return None
+
+    def _writeback_stmt(self, target, value):
+        """Statement that stores a ByRef result back to its argument.
+
+        A subscript write-back goes through the runtime helper so that the
+        call result of a `GetRef` handle is discarded instead of raising an
+        error; every other target is assigned directly.
+
+        中文：把 ByRef 的结果写回实参的语句。下标写回经运行时助手处理，
+        过程引用（`GetRef`）的调用结果直接丢弃、不报错；其他目标直接赋值。
+        """
+        if (isinstance(target, ast.Subscript)
+                and isinstance(target.value, ast.Call)
+                and isinstance(target.value.func, ast.Attribute)
+                and target.value.func.attr == "checked_target"
+                and isinstance(target.value.func.value, ast.Name)
+                and target.value.func.value.id == ARR_MODULE):
+            return ast.Expr(value=ast.Call(
+                func=ast.Attribute(
+                    value=ast.Name(id=ARR_MODULE, ctx=ast.Load()),
+                    attr="writeback", ctx=ast.Load()),
+                args=[target.value.args[0], target.slice, value],
+                keywords=[]))
+        return ast.Assign(targets=[target], value=value)
 
     # statements / 中文：语句
     def _transform_call_stmt(self, node):
@@ -3136,10 +3164,10 @@ class Transformer:
 
                 target = self._writeback_target(arg)
                 if target is not None:
-                    self._pending_post.append(ast.Assign(
-                        targets=[target],
-                        value=ast.Attribute(value=ast.Name(id=tmp, ctx=ast.Load()),
-                                            attr="v", ctx=ast.Load())))
+                    self._pending_post.append(self._writeback_stmt(
+                        target,
+                        ast.Attribute(value=ast.Name(id=tmp, ctx=ast.Load()),
+                                      attr="v", ctx=ast.Load())))
 
             return ast.Call(
                 func=ast.Name(id=info.py_name, ctx=ast.Load()),

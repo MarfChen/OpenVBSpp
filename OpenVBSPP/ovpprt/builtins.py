@@ -1571,6 +1571,9 @@ class _ProcedureRef(object):
     中文：GetRef 返回的句柄：可以直接调用，也可以像带参数的调用那样使用。
     """
     _vbs_name = "Object"
+    # Marker used by the runtime write-back helper: a call result has no storage.
+    # 中文：运行时回写助手用的标记：过程引用的调用结果没有可写位置。
+    _vbs_proc_ref = True
 
     def __init__(self, target, name):
         self._target = target
@@ -1580,11 +1583,19 @@ class _ProcedureRef(object):
         return self._target(*args)
 
     def __getitem__(self, key):
-        # (21) where f holds a reference compiles to a subscript on the variable,
-        # so route that form to the procedure as well.
-        # 中文：变量持有过程引用时，(21) 会被编译成对该变量的下标取值，
+        # `f(21)` where `f` holds a reference compiles to a subscript on the
+        # variable, so route that form to the procedure as well.
+        # 中文：变量持有过程引用时，`f(21)` 会被编译成对该变量的下标取值，
         # 中文：因此这种写法也要转成一次过程调用。
         return self._target(key)
+
+    def __setitem__(self, key, value):
+        # Writing to a call expression is invalid in VBScript (error 5).
+        # 中文：给调用表达式赋值在 VBScript 中无效（错误 5）。
+        from OpenVBSPP.exceptions import OVPPInvalidProcedureCallError
+
+        raise OVPPInvalidProcedureCallError(
+            "Cannot assign to a call on a procedure reference")
 
     def __repr__(self):
         return "<procedure ref {0}>".format(self.name)

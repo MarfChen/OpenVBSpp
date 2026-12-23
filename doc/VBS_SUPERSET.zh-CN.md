@@ -35,7 +35,8 @@
 | `'` 注释 / `rem` 注释 | ✅ | 整行与行尾 |
 | CRLF / CR / LF 换行 | ✅ | 自动归一化 |
 | 关键字大小写不敏感 | ✅ | 关键字与标识符都按小写归一 |
-| UTF-8 / BOM | ✅ | CLI 用 `utf-8-sig` 读取 |
+| UTF-8 / BOM | ✅ | 带或不带 BOM 的 UTF-8 |
+| UTF-16 LE / BOM | ✅ | 老 VBScript 文件；CLI、`<script>` / `<namespace>` 与 IDE 共用读取器 |
 
 ### 2.2 数据与表达式
 

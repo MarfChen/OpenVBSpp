@@ -37,7 +37,8 @@ Legend: ✅ supported · ⚠️ supported with semantic differences (see §3) ·
 | `'` comments / `rem` comments | ✅ | Whole-line and trailing |
 | CRLF / CR / LF line endings | ✅ | Normalised automatically |
 | Keywords are case-insensitive | ✅ | Keywords and identifiers are normalised to lower case |
-| UTF-8 / BOM | ✅ | The CLI reads with `utf-8-sig` |
+| UTF-8 / BOM | ✅ | UTF-8 with or without a BOM |
+| UTF-16 LE / BOM | ✅ | Legacy VBScript files; the CLI, `<script>` / `<namespace>` and the IDE share the reader |
 
 ### 2.2 Data and expressions
 
