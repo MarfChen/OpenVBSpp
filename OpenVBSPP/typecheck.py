@@ -127,7 +127,8 @@ class TypeInfo:
 
 
 class ClassInfo:
-    __slots__ = ("name", "fields", "props", "methods", "default_member", "base")
+    __slots__ = ("name", "fields", "props", "methods", "default_member", "base",
+                 "interfaces")
 
     def __init__(self, name):
         self.name = name
@@ -136,6 +137,7 @@ class ClassInfo:
         self.methods = {}                 # canon -> TypeInfo
         self.default_member = None
         self.base = None
+        self.interfaces = ()              # canonical names from `Implements`
 
 
 def _canon(name):
@@ -225,6 +227,8 @@ class TypeChecker:
     def _collect_class(self, node):
         info = ClassInfo(node.name)
         info.base = _canon(node.base) if getattr(node, "base", None) else None
+        info.interfaces = tuple(_canon(name)
+                                for name in (getattr(node, "interfaces", None) or ()))
         for member in node.body:
             if isinstance(member, FieldDecl):
                 info.fields[_canon(member.name)] = (
@@ -411,8 +415,10 @@ class TypeChecker:
             line_number=getattr(node, "line", None),
             description="Option Typing turns on compile-time type checking")
 
-    @staticmethod
-    def _compatible(target, actual):
+    def _compatible(self, target, actual):
+        """Whether `actual` may be assigned to `target`.
+
+        中文：`actual` 能否赋给 `target`。"""
         target = target or "Variant"
         actual = actual or "Variant"
 
@@ -436,6 +442,27 @@ class TypeChecker:
         # 中文：类名 —— 允许同类、Object、Nothing。
         if target in ("Object",) or actual in ("Object",):
             return True
+        # `Implements`: an object of a class that implements the interface can
+        # be used where the interface is expected.
+        # 中文：`Implements` —— 实现了接口的类，可以在需要该接口的地方使用。
+        return self._implements(actual, target)
+
+    def _implements(self, actual, target):
+        """Whether `actual` implements `target` directly or through its base classes.
+
+        中文：`actual` 是否直接或经由基类实现了接口 `target`。
+        """
+        target = _canon(target)
+        current = _canon(actual)
+        seen = set()
+        while current and current not in seen:
+            seen.add(current)
+            info = self.classes.get(current)
+            if info is None:
+                return False
+            if target in info.interfaces:
+                return True
+            current = info.base
         return False
 
     # ------------------------------------------------------------------ calls / 中文：调用

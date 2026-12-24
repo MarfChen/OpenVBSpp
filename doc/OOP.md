@@ -60,18 +60,19 @@
 | Overloading by type | ❌ | Needs runtime type dispatch, which would defeat the "compile-time checking" goal; to distinguish types, use different names or a `When` branch |
 | Overloading + `Optional`/`ParamArray` | ✅ | Argument-count ranges take part in matching |
 
-## 5. Not Applicable (VBScript Has No Such Thing)
+## 5. Keywords VBScript Does Not Have
 
-These keywords do not exist in VBS, so we **do not add** them — adding them would mean inventing new syntax that needs a design of its own:
+These keywords do not exist in VBS. We add them only as deliberate superset extensions
+(marked ✅) — anything left ❌ would mean inventing new syntax that needs a design of its own:
 
 | Keyword | Origin | Our position |
 |---|---|---|
 | `Abstract` / `MustOverride` | VB.NET | ❌ Not applicable: VBS has no abstract classes |
 | `Overridable` / `Overrides` | VB.NET / VBA | ❌ Not applicable: our methods are **overridable by default** and need no modifier |
 | `Static` (procedure-level persistent variables) | VBA | ❌ Not applicable: VBS does not support it; use module-level variables when you need persistent state |
-| `Shared` (class static members) | VB.NET | 🚧 Planned: can be emulated with module-level variables + `Public` procedures |
+| `Shared` (class static members) | VB.NET | ✅ Implemented: class-level fields and procedures, reached as `ClassName.Member` (or unqualified inside the class) |
 | `Friend` / `Protected` | VB.NET | ❌ Not applicable: only the two levels `Public` / `Private` exist |
-| `Implements` (interfaces) | VBA / VB.NET | 🚧 Planned: inheritance already provides polymorphism, interfaces will be done when a real need appears |
+| `Implements` (interfaces) | VBA / VB.NET | ✅ Implemented: every interface method must exist with a matching argument count; since v0.9.31 `Option Typing` accepts an implementing class wherever the interface type is expected |
 | `Event` / `RaiseEvent` | VBA / VB.NET | ❌ Not applicable: VBS has no event model; use procedure values (`AddressOf`) when you need callbacks |
 
 ## 6. Summary of Semantic Differences from VBS
@@ -89,12 +90,11 @@ These keywords do not exist in VBS, so we **do not add** them — adding them wo
 | `tests/test_objects.py` | Classes, fields, methods, properties, `Me`, constructor/destructor, visibility, default members, `GetObject`, method `ByRef` |
 | `tests/test_try_catch.py` | Structured exceptions inside class methods |
 | `tests/test_overloading.py` | Procedure/method overloading, dispatch by count, error messages |
-| `tests/test_option_typing.py` | Type checking on class fields/properties/inheritance chains |
+| `tests/test_option_typing.py` | Type checking on class fields/properties/inheritance chains, and `Implements` interface types |
+| `tests/test_oop_ext.py` | `Shared` class-level members and `Implements` interface contracts |
 | `tests/test_vbs_superset.py` | Object-related syntax verified item by item in the "superset" matrix |
 
 ## 8. Future Extensions (as needed)
 
-1. `Shared` static members (emulated with a module-level variable + a class-name dictionary);
-2. `Implements` interfaces (polymorphism is already satisfied by inheritance; waiting for a real need);
-3. separating `Property Set` from `Let` (if a compatibility problem shows up that requires the distinction);
-4. constructor arguments (`New Foo(1, 2)` → arguments passed to `Class_Initialize`; VBS does not support this, so it is an extension).
+1. separating `Property Set` from `Let` (if a compatibility problem shows up that requires the distinction);
+2. constructor arguments (`New Foo(1, 2)` → arguments passed to `Class_Initialize`; VBS does not support this, so it is an extension).

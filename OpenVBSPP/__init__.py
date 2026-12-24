@@ -15,5 +15,5 @@ limitations under the License.
 '''
 
 
-__version__ = "0.9.30"
+__version__ = "0.9.31"
 __all__ = ['compiler', 'exceptions', 'lexer', 'parser', 'runtime', 'transformer']

@@ -21,7 +21,7 @@ from ._classes import *
 from ._statements import *
 
 
-__version__ = "0.9.30"
+__version__ = "0.9.31"
 __all__ = [
     "AST",
     "Program",

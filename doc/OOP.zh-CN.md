@@ -59,18 +59,18 @@
 | 按类型重载 | ❌ | 需要运行期类型分派，会破坏"编译期检查"的目标；如需区分类型，用不同名字或 `When` 分支 |
 | 重载 + `Optional`/`ParamArray` | ✅ | 参数个数区间参与匹配 |
 
-## 5. 不适用（VBScript 本身没有）
+## 5. VBScript 没有的关键字
 
-这些关键字在 VBS 里不存在，因此我们**不加**——加了就等于发明新语法，需要单独设计：
+这些关键字在 VBS 里不存在；我们只把少数作为超集扩展加入（标 ✅），其余标 ❌ 的不加，因为那等于发明新语法，需要单独设计：
 
 | 关键字 | 出处 | 我们的态度 |
 |---|---|---|
 | `Abstract` / `MustOverride` | VB.NET | ❌ 不适用：VBS 无抽象类 |
 | `Overridable` / `Overrides` | VB.NET / VBA | ❌ 不适用：我们的方法**默认可覆盖**，不需要修饰符 |
 | `Static`（过程级持久变量） | VBA | ❌ 不适用：VBS 不支持；需要持久状态请用模块级变量 |
-| `Shared`（类静态成员） | VB.NET | 🚧 规划：可用模块级变量 + `Public` 过程模拟 |
+| `Shared`（类静态成员） | VB.NET | ✅ 已实现：类级字段与过程，用 `ClassName.Member`（类内可省略类名）访问 |
 | `Friend` / `Protected` | VB.NET | ❌ 不适用：只有 `Public` / `Private` 两级 |
-| `Implements`（接口） | VBA / VB.NET | 🚧 规划：继承已能提供多态，接口等真实需求出现再做 |
+| `Implements`（接口） | VBA / VB.NET | ✅ 已实现：接口里的每个方法都必须存在且参数个数一致；自 v0.9.31 起 `Option Typing` 在接口类型位置接受实现类 |
 | `Event` / `RaiseEvent` | VBA / VB.NET | ❌ 不适用：VBS 无事件模型；需要回调时用过程值（`AddressOf`） |
 
 ## 6. 与 VBS 的语义差异汇总
@@ -88,12 +88,11 @@
 | `tests/test_objects.py` | 类、字段、方法、属性、`Me`、构造析构、可见性、默认成员、`GetObject`、方法 `ByRef` |
 | `tests/test_try_catch.py` | 类方法里的结构化异常 |
 | `tests/test_overloading.py` | 过程/方法重载、按个数分派、错误信息 |
-| `tests/test_option_typing.py` | 类字段/属性/继承链上的类型检查 |
+| `tests/test_option_typing.py` | 类字段/属性/继承链上的类型检查，以及 `Implements` 接口类型 |
+| `tests/test_oop_ext.py` | `Shared` 类级成员与 `Implements` 接口契约 |
 | `tests/test_vbs_superset.py` | 对象相关语法在"超集"矩阵里逐条验证 |
 
 ## 8. 未来扩展（按需）
 
-1. `Shared` 静态成员（模块级变量 + 类名字典模拟）；
-2. `Implements` 接口（多态已由继承满足，等真实需求）；
-3. `Property Set` 与 `Let` 分离（如果遇到必须区分的兼容性问题）；
-4. 构造参数（`New Foo(1, 2)` → 传给 `Class_Initialize` 的参数，VBS 不支持，属扩展）。
+1. `Property Set` 与 `Let` 分离（如果遇到必须区分的兼容性问题）；
+2. 构造参数（`New Foo(1, 2)` → 传给 `Class_Initialize` 的参数，VBS 不支持，属扩展）。

@@ -29,9 +29,10 @@
 | 0.9.21 | VBScript completeness pass: `&H` / `&O` / `#date#` literals, the 19 remaining built-ins (`Sin` … `GetRef`), `ExecuteGlobal`, the `TimeValue` / `Time()` date bug, and a `doc/VBS_SUPERSET.md` corrected against the implementation |
 | 0.9.22 | Real `MsgBox` / `InputBox` dialogs through the bundled `ui-support` package (Tk), console fallbacks for CI/pipe/embedded runs, `THIRD_PARTY_LICENSES.md` with the verbatim CPython and Tcl/Tk texts |
 | 0.9.23 | The `WScript` host object (`Echo`, zero-based `Arguments` with `Named`, `ScriptName`, `StdOut`/`StdErr`/`StdIn`, `Sleep`, `Timeout`, `Quit`) plus script arguments on the command line; COM fidelity fixes (property-valued objects, `GetObject` monikers, 429/432, coclass `TypeName`, omitted arguments, `Files`/`SubFolders` collections); copyright year set to 2026 |
+| 0.9.24–0.9.31 | Value fidelity (`+ - * / ^` coercion, `Null` propagation, undeclared reads as `Empty`), `Option Native` (v0.9.26) and the three strictness layers, community fixes (chained member calls, UTF-16 LE BOM, negative index error 9, `GetRef` write-back), `Implements` × `Option Typing` (v0.9.31) |
 
 **Current status**: every native VBScript statement form is in place (only `Declare`
-is declined by design); 665 tests green;
+is declined by design); 675 tests green;
 in-process loops, arrays and calls are now on par with hand-written Python
 (0.99×–1.35×). On Windows COM is real through the `com-support` package — and
 on non-Windows platforms, with `OPENVBS_COM=0`, or without `pywin32`, you get an
@@ -56,8 +57,8 @@ console host the way Windows Script Host does. See the note at the end of §3.
 
 | # | Task | Notes |
 |---|---|---|
-| 5 | Connect `Implements` with `Option Typing` | `Dim s -> IShape` should accept any implementing class (today it reports a type mismatch) |
-| 6 | `Option Native` (optional) | forbids implicit conversions, a stricter tier for the type system |
+| 5 | Connect `Implements` with `Option Typing` | ✅ done in v0.9.31 — `Dim s -> IShape` accepts any implementing class (including subclasses) |
+| 6 | `Option Native` (optional) | ✅ done in v0.9.26 and the strictness layers confirmed in v0.9.31 (`Option Typing On`/`Off`, `Option Native Off` rejected with typing) |
 | 7 | `over` M2: Git sources, conflict reporting, `over update` | from "local directory" to "shared by a team" |
 | 7a | Real GUI dialogs for `MsgBox` / `InputBox` through a bundled `ui-support` package | ✅ done in v0.9.22 — Tk dialogs for interactive CLI runs, console stand-ins everywhere else; see [GUI_DIALOGS_DESIGN.md](GUI_DIALOGS_DESIGN.md) |
 | 7b | File pickers (`AskOpenFileName` style) for `ui-support` | next step after 7a; the same package, `tkinter.filedialog` |

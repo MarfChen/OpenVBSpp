@@ -141,5 +141,77 @@ class TestTypingOn(unittest.TestCase):
             out("Sub P()\n Option Typing\nEnd Sub")
 
 
+class TestImplementsTyping(unittest.TestCase):
+    """An implementing class is accepted where its interface is expected.
+
+    中文：实现了接口的类，可以出现在需要该接口的位置。
+    """
+
+    SHAPE = (
+        "Class IShape\n"
+        "    Public Function Area()\n"
+        "    End Function\n"
+        "End Class\n"
+        "Class Square Implements IShape\n"
+        "    Public Function Area()\n"
+        "        Area = 4\n"
+        "    End Function\n"
+        "End Class\n"
+    )
+
+    def test_class_can_be_assigned_to_an_interface_variable(self):
+        code = ("Option Typing\n" + self.SHAPE +
+                "Dim shape -> IShape\nSet shape = New Square\necho shape.Area()")
+        self.assertEqual(out(code), ["4"])
+
+    def test_class_can_be_passed_as_an_interface_argument(self):
+        code = ("Option Typing\n" + self.SHAPE +
+                "Function Report(shape -> IShape) -> Integer\n"
+                "    Report = shape.Area()\n"
+                "End Function\n"
+                "echo Report(New Square)")
+        self.assertEqual(out(code), ["4"])
+
+    def test_function_can_return_an_interface(self):
+        code = ("Option Typing\n" + self.SHAPE +
+                "Function Make() -> IShape\n"
+                "    Set Make = New Square\n"
+                "End Function\n"
+                "Dim shape -> IShape\nSet shape = Make()\necho shape.Area()")
+        self.assertEqual(out(code), ["4"])
+
+    def test_implementation_is_inherited_by_subclasses(self):
+        code = ("Option Typing\n" + self.SHAPE +
+                "Class FancySquare Inherits Square\nEnd Class\n"
+                "Dim shape -> IShape\nSet shape = New FancySquare\necho shape.Area()")
+        self.assertEqual(out(code), ["4"])
+
+    def test_base_class_method_satisfies_an_inherited_interface(self):
+        code = ("Option Typing\n"
+                "Class IShape\n    Public Function Area()\n    End Function\nEnd Class\n"
+                "Class Base\n    Public Function Area()\n        Area = 1\n"
+                "    End Function\nEnd Class\n"
+                "Class Child Inherits Base Implements IShape\nEnd Class\n"
+                "Dim shape -> IShape\nSet shape = New Child\necho shape.Area()")
+        self.assertEqual(out(code), ["1"])
+
+    def test_unrelated_class_is_still_rejected(self):
+        code = ("Option Typing\n" + self.SHAPE +
+                "Class Other\n    Public Function Area()\n        Area = 1\n"
+                "    End Function\nEnd Class\n"
+                "Dim shape -> IShape\nSet shape = New Other")
+        with self.assertRaises(OVPPTypeError) as ctx:
+            out(code)
+        self.assertIn("IShape", str(ctx.exception))
+        self.assertIn("Other", str(ctx.exception))
+
+    def test_interface_cannot_be_assigned_to_a_concrete_class(self):
+        code = ("Option Typing\n" + self.SHAPE +
+                "Dim shape -> IShape\nSet shape = New Square\n"
+                "Dim square -> Square\nSet square = shape")
+        with self.assertRaises(OVPPTypeError):
+            out(code)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

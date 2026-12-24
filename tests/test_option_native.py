@@ -197,5 +197,45 @@ class TestOptionPlacement(unittest.TestCase):
         self.assertIn("Option Native On", message)
 
 
+class TestStrictLayers(unittest.TestCase):
+    """The three strictness layers: default VBScript, `Option Native`, `Option Typing`.
+
+    中文：三个严格层次：默认 VBScript、`Option Native`、`Option Typing`。
+    """
+
+    def test_native_alone_does_not_enable_type_checks(self):
+        # `Option Native` only tightens arithmetic; annotations stay ignored.
+        # 中文：`Option Native` 只收紧算术，注解仍被忽略。
+        code = 'Option Native\nDim s -> String\ns = 42\necho s'
+        self.assertEqual(out(code), ["42"])
+
+    def test_typing_on_spelling_is_accepted(self):
+        code = 'Option Typing On\necho "1" + "2"'
+        with self.assertRaises(OVPPTypeError):
+            out(code)
+
+    def test_typing_cannot_be_turned_off(self):
+        with self.assertRaises(OVPPSyntaxError) as ctx:
+            out('Option Typing Off\necho 1')
+        self.assertIn("cannot be turned off", str(ctx.exception))
+
+    def test_typing_after_code_is_rejected(self):
+        with self.assertRaises(OVPPSyntaxError):
+            out('echo 1\nOption Typing\necho 2')
+
+    def test_native_off_after_typing_is_rejected(self):
+        with self.assertRaises(OVPPSyntaxError) as ctx:
+            out('Option Typing\nOption Native Off\necho 1')
+        self.assertIn("conflicts", str(ctx.exception))
+
+    def test_native_off_before_typing_is_rejected(self):
+        with self.assertRaises(OVPPSyntaxError):
+            out('Option Native Off\nOption Typing\necho 1')
+
+    def test_native_off_then_on_then_typing_is_fine(self):
+        code = 'Option Native Off\nOption Native On\nOption Typing\necho 1'
+        self.assertEqual(out(code), ["1"])
+
+
 if __name__ == "__main__":
     unittest.main()

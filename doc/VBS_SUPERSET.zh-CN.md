@@ -124,7 +124,9 @@
 
 | 特性 | 状态 | 说明 |
 |---|---|---|
-| `Option Typing` | ✅ | 开启后编译期检查；不开启时注解被忽略 |
+| `Option Typing` / `Option Typing On` | ✅ | 开启后编译期检查；不开启时注解被忽略 |
+| `Option Typing Off` | ❌ | 拒绝：类型检查不能关闭，删掉该语句即可 |
+| 类型检查中的 `Implements` 接口 | ✅ | 接口类型接受任意实现类（`Dim s -> IShape`） |
 | `x -> Integer` / 参数 / 返回值注解 | ✅ | `->` 与冒号互不冲突 |
 | 赋值 / 实参 / 返回值类型检查 | ✅ | 保守检查，`Variant` 通配 |
 | 数组元素类型 `Dim a(5) -> Integer` | ✅ | 下标读写都检查元素类型 |
@@ -141,7 +143,18 @@
 | `Option Native` | 原生算术：只用原生数值类型（等价于 `Option Native On`） |
 | `Option Native On` | 显式写法 |
 | `Option Native Off` | 显式恢复 VBScript 的强制转换 |
-| `Option Typing` | 开启类型检查**并且**开启原生算术 |
+| `Option Typing` / `Option Typing On` | 开启类型检查**并且**开启原生算术 |
+| `Option Typing Off` | 报错 —— 要回到普通 VBScript 行为就删掉这条语句 |
+
+三个严格层次（由松到紧）：
+
+| 层次 | 类型检查 | 算术 |
+|---|---|---|
+| 默认 VBScript | 关（忽略注解） | 文本自动转数字 |
+| `Option Native` | 关（忽略注解） | 文本操作数报 13 |
+| `Option Typing` | 开 | 文本操作数报 13 |
+
+`Option Typing` 隐含 `Option Native`，因此 `Option Native Off` 无论写在它之前还是之后都会冲突（`'Option Native Off' conflicts with 'Option Typing': 'Option Typing' implies 'Option Native'`）。单独写 `Option Native` **不会**开启类型检查。
 
 | 运算符 | 默认（VBScript） | `Option Native` |
 |---|---|---|
@@ -314,6 +327,8 @@ x = _ref_1.v            # 写回
 开启后只做"能确定就报错"的检查：赋值、实参、返回值。
 `Variant`、`Empty`、`Null`、`Object` 会通配一切，所以不会误伤合法程序。
 未开启时注解被忽略，行为与普通 VBS 完全一致。
+
+接口声明也参与检查：`Dim s -> IShape` 接受声明了 `Implements IShape` 的类（或继承自它的子类），`IShape` 类型的参数与返回值同样如此。三个严格层次为 `默认 VBScript` → `Option Native` → `Option Typing`，`Option Typing` 隐含 `Option Native`（见 §2.7.1）。
 
 ### 3.9 `Resume` / `Resume Next` 需要错误处理段
 

@@ -452,6 +452,13 @@ class Parser:
             if self.proc_stack:
                 self.error("'Option Typing' must appear at script level, "
                            "not inside a procedure", tok)
+            mode_tok = self.peek()
+            if mode_tok[0] == "IDENT" and mode_tok[1].lower() in ("on", "off"):
+                self.eat("IDENT")
+                if mode_tok[1].lower() == "off":
+                    self.error("'Option Typing' cannot be turned off; "
+                               "remove the statement for plain VBScript behaviour",
+                               mode_tok)
             return OptionTyping().at(tok[2], tok[3])
 
         if name == "native":

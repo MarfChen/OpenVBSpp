@@ -1,7 +1,7 @@
 # OpenVBS++
 
-![tests](https://img.shields.io/badge/tests-665%20cases-brightgreen)
-![version](https://img.shields.io/badge/version-0.9.30-blue)
+![tests](https://img.shields.io/badge/tests-675%20cases-brightgreen)
+![version](https://img.shields.io/badge/version-0.9.31-blue)
 ![license](https://img.shields.io/badge/license-Apache--2.0-blue)
 ![python](https://img.shields.io/badge/python-3.10%2B-yellow)
 ![deps](https://img.shields.io/badge/dependencies-none-success)
@@ -27,7 +27,7 @@
 > Microsoft. VBScript is a trademark of Microsoft Corporation.
 > 详细的自查记录与合规清单见 [doc/LEGAL.md](doc/LEGAL.md)。
 
-**OpenVBS++**（Python 包名 `OpenVBSPP`，当前版本 **0.9.30**）是一个以 **VBScript 语法风格**为基础的编译器。
+**OpenVBS++**（Python 包名 `OpenVBSPP`，当前版本 **0.9.31**）是一个以 **VBScript 语法风格**为基础的编译器。
 它不解释源码，而是把 VBS 风格的脚本编译成**标准 Python AST**，再由 CPython 执行：
 
 ```
@@ -168,7 +168,7 @@ IDE 服务还导出带版本号的 capabilities 文档（[OpenVBSPP/ide/service.
 
 **支持的 Python：3.10 – 3.13（CPython）。** 本项目是纯 Python，发布的是
 `py3-none-any` 通用 wheel，没有需要编译的东西，也不需要按版本分别打包：
-`pip install openvbspp` 在 x64 与 ARM64 上通用。665 个测试在每个受支持的版本上都跑 CI；
+`pip install openvbspp` 在 x64 与 ARM64 上通用。675 个测试在每个受支持的版本上都跑 CI；
 运行期代码本身仍然能被 3.9 解析并运行（`vermin` 给出的下限就是 3.9），
 但**声明支持 3.9 的最后一个版本是 0.9.14**。版本策略与 ARM 相关要做的事见
 [dev-docs/RELEASE.md](dev-docs/RELEASE.md) §9。
@@ -353,6 +353,27 @@ Location: Line 12
 Source: count = "oops"
 ```
 
+接口声明（`Class Square Implements IShape`）也参与类型系统：声明了 `Implements IShape` 的类（或继承自它的子类）可以赋给 `IShape` 类型的位置——`Dim s -> IShape`、`IShape` 参数或 `IShape` 返回值。
+
+```vb
+Option Typing
+
+Class IShape
+    Public Function Area()
+    End Function
+End Class
+
+Class Square Implements IShape
+    Public Function Area()
+        Area = 4
+    End Function
+End Class
+
+Dim s -> IShape
+Set s = New Square   ' 通过：Square 实现了 IShape
+echo s.Area()        ' 4
+```
+
 ## Option Native：不要静默转换
 
 VBScript 的算术会把文本转成数字。这对 VBScript 是对的，但也让笔误变成结果。
@@ -373,7 +394,18 @@ echo IsNull(Null + 1)   ' True —— Null 仍然传播
 |---|---|
 | `Option Native` / `Option Native On` | 原生算术（不转换） |
 | `Option Native Off` | 恢复 VBScript 的强制转换 |
-| `Option Typing` | 类型检查**并且**原生算术 |
+| `Option Typing` / `Option Typing On` | 类型检查**并且**原生算术 |
+| `Option Typing Off` | 报错 —— 类型检查不能关闭，直接删掉这条语句即可 |
+
+三个严格层次（由松到紧）：
+
+| 层次 | 类型检查 | 算术 |
+|---|---|---|
+| 默认 VBScript | 关（忽略注解） | 文本自动转数字 |
+| `Option Native` | 关（忽略注解） | 文本操作数报错误 13 |
+| `Option Typing` | 开 | 文本操作数报错误 13（隐含 Native） |
+
+由于 `Option Typing` 隐含 `Option Native`，`Option Native Off` 与它**冲突**：无论写在它之前还是之后，编译器都会拒绝这对语句（`'Option Native Off' conflicts with 'Option Typing': 'Option Typing' implies 'Option Native'`）。单独写 `Option Native` 不会开启类型检查——它只管算术。
 
 `Option` 语句必须写在其它语句之前（VBScript 对 `Option Explicit` 本来就是这规则）——
 否则迟到的 `Option Native Off` 会悄悄改变它上面代码的编译方式。
@@ -608,7 +640,7 @@ OpenVBSPP/
 └── vendor/             随包分发的 over 包：com-support（COM 支持）、python-embed（Python 互操作）
 examples/               示例脚本（控制流 / 过程 / 数组 / 语法糖 / 错误处理 / 类 / 类型 / FizzBuzz）
 examples/demo/          录屏用六段演示项目（旧脚本 / 类与 Try / Python / COM / 命名空间 / 包管理器）
-tests/                  回归测试（665 个用例）
+tests/                  回归测试（675 个用例）
 doc/                    语言规范、VBS 超集矩阵、对象模型设计
 ```
 
@@ -714,6 +746,7 @@ git commit -s. See [CONTRIBUTING.md](CONTRIBUTING.md) and
 - 下一步（方法重载、`Attribute` 其它属性、事件与 `Collection`）
 - **v1.0**：稳定语言规范、官方运行时库 `ovpprt`、IDE / LSP 支持
 - **v0.9.30**—合入三个社区修复（链式成员调用、UTF-16 LE BOM 源文件、负数组下标报错误号 9），`GetRef` 的调用结果不再因回写而报错；详见 [`CHANGELOG.md`](CHANGELOG.md)。
+- **v0.9.31**：`Implements` 与 `Option Typing` 联动（接口类型接受实现类），并明确 `Option Native` / `Option Typing` 的严格层语义（`Option Typing On|Off`、`Option Native Off` 与 Typing 冲突报错）。
 - **v0.9.29**—覆盖率徽章改为本地实测的静态 `coverage-80%` 字符串；CI 仍会打印真实的覆盖率报告，
   但不再需要 Codecov token 或任何第三方服务。
 - **v0.9.28**—可按任务查找的[实战手册](doc/COOKBOOK.zh-CN.md)、FileSystemObject.GetSpecialFolder / .GetFile /

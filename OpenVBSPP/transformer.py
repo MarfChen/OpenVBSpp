@@ -539,6 +539,11 @@ class Transformer:
         # Option Native: arithmetic rejects text operands instead of converting.
         # 中文：Option Native —— 算术拒绝文本操作数，不再转换。
         self.option_native = False
+        # Whether the script ended with an explicit `Option Native Off`; combining
+        # it with `Option Typing` is a conflict (Typing implies Native).
+        # 中文：脚本是否以显式的 `Option Native Off` 结尾；与 `Option Typing` 同时出现
+        # 会冲突（Typing 隐含 Native）。
+        self._option_native_off = False
         self._in_class_method = False
         self._class_fields = frozenset()
         self._class_methods = frozenset()
@@ -735,6 +740,11 @@ class Transformer:
             return
 
         if isinstance(node, OptionTyping):
+            if self._option_native_off:
+                raise OVPPSyntaxError(
+                    "'Option Native Off' conflicts with 'Option Typing': "
+                    "'Option Typing' implies 'Option Native'",
+                    line_number=getattr(node, "line", None))
             self.option_typing = True
             # Typed code must not silently coerce either: `Option Typing`
             # implies `Option Native`.
@@ -744,7 +754,13 @@ class Transformer:
             return
 
         if isinstance(node, OptionNative):
+            if not node.enabled and self.option_typing:
+                raise OVPPSyntaxError(
+                    "'Option Native Off' conflicts with 'Option Typing': "
+                    "'Option Typing' implies 'Option Native'",
+                    line_number=getattr(node, "line", None))
             self.option_native = node.enabled
+            self._option_native_off = not node.enabled
             return
 
         if isinstance(node, OptionCompare):

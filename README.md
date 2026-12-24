@@ -1,7 +1,7 @@
 # OpenVBS++
 
-![tests](https://img.shields.io/badge/tests-665%20cases-brightgreen)
-![version](https://img.shields.io/badge/version-0.9.30-blue)
+![tests](https://img.shields.io/badge/tests-675%20cases-brightgreen)
+![version](https://img.shields.io/badge/version-0.9.31-blue)
 ![license](https://img.shields.io/badge/license-Apache--2.0-blue)
 ![python](https://img.shields.io/badge/python-3.10%2B-yellow)
 ![deps](https://img.shields.io/badge/dependencies-none-success)
@@ -66,7 +66,7 @@ Release process (TestPyPI → PyPI → exe) lives in [dev-docs/RELEASE.md](dev-d
 
 **Supported Python: 3.10 – 3.13 (CPython).** The package is pure Python and ships as a
 `py3-none-any` wheel, so there is nothing to compile and no per-version build:
-`pip install openvbspp` works on x64 and ARM64 alike. The full suite (665 tests) runs on
+`pip install openvbspp` works on x64 and ARM64 alike. The full suite (675 tests) runs on
 every supported version in CI; the runtime code itself still parses and runs on 3.9
 (`vermin` reports 3.9 as the floor), but **0.9.14 is the last release that declares 3.9**.
 See [dev-docs/RELEASE.md](dev-docs/RELEASE.md) §9 for the version policy and what to build for ARM.
@@ -279,6 +279,29 @@ Location: Line 12
 Source: count = "oops"
 ```
 
+Interface declarations (`Class Square Implements IShape`) participate in the type system: a
+class that declares `Implements IShape` (or inherits from one that does) is accepted wherever
+`IShape` is expected — `Dim s -> IShape`, an `IShape` parameter, or an `IShape` return value.
+
+```vb
+Option Typing
+
+Class IShape
+    Public Function Area()
+    End Function
+End Class
+
+Class Square Implements IShape
+    Public Function Area()
+        Area = 4
+    End Function
+End Class
+
+Dim s -> IShape
+Set s = New Square   ' OK: Square implements IShape
+echo s.Area()        ' 4
+```
+
 ### `Option Native`: no silent coercion
 
 VBScript converts text to numbers in arithmetic, which is right for VBScript but turns typos
@@ -300,7 +323,21 @@ echo IsNull(Null + 1)   ' True — Null still propagates
 |---|---|
 | `Option Native` / `Option Native On` | Native arithmetic |
 | `Option Native Off` | Back to VBScript coercion |
-| `Option Typing` | Type checking **and** native arithmetic |
+| `Option Typing` / `Option Typing On` | Type checking **and** native arithmetic |
+| `Option Typing Off` | Error — type checking cannot be turned off; remove the statement instead |
+
+The three strictness layers, from loosest to tightest:
+
+| Layer | Type checks | Arithmetic |
+|---|---|---|
+| default VBScript | off (annotations ignored) | coerces text to numbers |
+| `Option Native` | off (annotations ignored) | text operand raises 13 |
+| `Option Typing` | on | text operand raises 13 (`Native` implied) |
+
+Because `Option Typing` implies `Option Native`, `Option Native Off` **conflicts** with it:
+written before it, or after it, the compiler rejects the pair (`'Option Native Off' conflicts
+with 'Option Typing': 'Option Typing' implies 'Option Native'`). `Option Native` on its own
+does not enable type checking — it only governs arithmetic.
 
 `Option` statements must come before any other statement (VBScript requires the same for
 `Option Explicit`) — otherwise a late `Option Native Off` would silently change how the code
@@ -520,7 +557,7 @@ OpenVBSPP/
   ast_nodes/ plugins/
 examples/            # 24 runnable .vbs examples
 examples/demo/       # 6-step demo project for the screen recording
-tests/               # 665 unittest cases (662 pass, 3 documented expected failures)
+tests/               # 675 unittest cases (671 pass, 1 skipped, 3 documented expected failures)
 tools/               # bench.py, build.ps1
 extras/              # over package examples (web-ide, com-support), VS Code grammar
 doc/                 # user documentation: English .md + Chinese .zh-CN.md pairs
@@ -531,7 +568,7 @@ dev-docs/            # design, release and roadmap notes for maintainers
 
 ```bash
 .\venv\Scripts\python.exe -m unittest discover -s tests -v
-python -m unittest discover -s tests          # 665 tests, ~3.5 s
+python -m unittest discover -s tests          # 675 tests, ~3.5 s
 ```
 
 `unittest` reports `OK (expected failures=3)`: those three cases are VBScripts whose
@@ -629,6 +666,9 @@ Package-manager docs: [doc/OVER.md](doc/OVER.md). Roadmap and deferred items:
 - **v0.9.30** — three community fixes merged (chained member calls, UTF-16 LE BOM sources,
   negative array indices raise error 9), and `GetRef` results no longer fail on write-back ✅
   Details in [`CHANGELOG.md`](CHANGELOG.md).
+- **v0.9.31** — `Implements` now satisfies `Option Typing` type checks (interface types accept
+  implementing classes), and the `Option Native` / `Option Typing` strictness layers are
+  explicitly enforced (`Option Typing On|Off`, `Option Native Off` rejected with typing) ✅
 - **v0.9.29** - the coverage badge is now a static `coverage-80%` string measured
   locally; CI still prints the real coverage report, but no Codecov token or
   third-party service is involved any more.

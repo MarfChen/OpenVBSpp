@@ -7,6 +7,28 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Release-by-release engineering notes (how to cut a release) live in
 [`dev-docs/RELEASE.md`](dev-docs/RELEASE.md); the roadmap is in [`dev-docs/ROADMAP.md`](dev-docs/ROADMAP.md).
 
+## [0.9.31] - 2026-12-24
+
+### Added
+
+- **`Implements` now participates in `Option Typing`.** An interface type
+  (`Class Square Implements IShape`) accepts any class that declares the
+  interface or inherits from one that does — in `Dim s -> IShape`, interface
+  parameters and interface return types. Unrelated classes are still rejected
+  with the usual type-mismatch message.
+- **The three strictness layers are explicit.** `Option Typing` / `Option Typing On`
+  enable type checking (and imply `Option Native`); `Option Typing Off` is
+  rejected because type checking cannot be turned off; `Option Native Off`
+  conflicts with `Option Typing` in either order and is a compile-time error.
+  `Option Native` on its own still does not enable type checking.
+
+### Tests
+
+- `tests/test_option_typing.py` — 7 new cases for interface-typed variables,
+  parameters, return values, inherited implementations and unrelated-class rejection.
+- `tests/test_option_native.py` — 7 new cases pinning the strictness layers and
+  option-conflict diagnostics.
+
 ## [0.9.30] - 2026-12-24
 
 ### Fixed

@@ -126,7 +126,9 @@ Legend: ✅ supported · ⚠️ supported with semantic differences (see §3) ·
 
 | Feature | Status | Notes |
 |---|---|---|
-| `Option Typing` | ✅ | Compile-time checks when enabled; annotations are ignored otherwise |
+| `Option Typing` / `Option Typing On` | ✅ | Compile-time checks when enabled; annotations are ignored otherwise |
+| `Option Typing Off` | ❌ | Rejected: type checking cannot be turned off; remove the statement instead |
+| `Implements` interfaces in type checks | ✅ | An interface type accepts any implementing class (`Dim s -> IShape`) |
 | `x -> Integer` / parameter / return annotations | ✅ | `->` does not conflict with the colon |
 | Assignment / argument / return type checks | ✅ | Conservative; `Variant` matches anything |
 | Array element type `Dim a(5) -> Integer` | ✅ | Element type checked on read and write |
@@ -143,7 +145,20 @@ silently either. Without the option nothing changes, so this can never break VBS
 | `Option Native` | Native arithmetic (same as `Option Native On`) |
 | `Option Native On` | Explicit form |
 | `Option Native Off` | Explicitly back to VBScript coercion |
-| `Option Typing` | Enables type checking **and** native arithmetic |
+| `Option Typing` / `Option Typing On` | Enables type checking **and** native arithmetic |
+| `Option Typing Off` | Error — remove the statement for plain VBScript behaviour |
+
+The three strictness layers, loosest to tightest:
+
+| Layer | Type checks | Arithmetic |
+|---|---|---|
+| default VBScript | off (annotations ignored) | coerces text to numbers |
+| `Option Native` | off (annotations ignored) | a text operand raises 13 |
+| `Option Typing` | on | a text operand raises 13 |
+
+`Option Typing` implies `Option Native`, so `Option Native Off` conflicts with it in either
+order (`'Option Native Off' conflicts with 'Option Typing': 'Option Typing' implies 'Option Native'`).
+`Option Native` alone does **not** enable type checking.
 
 | Operator | Default (VBScript) | `Option Native` |
 |---|---|---|
@@ -335,6 +350,11 @@ works for both sides.
 When enabled it only checks what can be decided: assignments, arguments, return values.
 `Variant`, `Empty`, `Null` and `Object` match anything, so legal programs are never
 false-positived. When disabled, annotations are ignored and behaviour is plain VBS.
+
+Interface declarations are part of the check: `Dim s -> IShape` accepts a class that declares
+`Implements IShape` (or inherits from one that does), as do parameters and return values of
+type `IShape`. The three strictness layers are `default VBScript` → `Option Native` →
+`Option Typing`; `Option Typing` implies `Option Native` (see §2.7.1).
 
 ### 3.9 `Resume` / `Resume Next` need an error handler
 
